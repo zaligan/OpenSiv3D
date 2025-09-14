@@ -15,6 +15,7 @@
 # include "RectF.hpp"
 # include "Circle.hpp"
 # include "Ellipse.hpp"
+# include "SuperEllipse.hpp"
 # include "Triangle.hpp"
 # include "Quad.hpp"
 # include "RoundRect.hpp"

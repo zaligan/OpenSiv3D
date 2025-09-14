@@ -57,6 +57,8 @@ namespace s3d
 
 		void addEllipseFrame(const Float2& center, float aInner, float bInner, float thickness, const Float4& innerColor, const Float4& outerColor) override;
 
+		void addSuperEllipse(const Float2& center, float a, float b, float n, const Float4& innerColor, const Float4& outerColor) override;
+
 		void addQuad(const FloatQuad& quad, const Float4& color) override;
 
 		void addQuad(const FloatQuad& quad, const Float4(&colors)[4]) override;

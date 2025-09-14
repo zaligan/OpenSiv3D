@@ -690,6 +690,9 @@
 // 楕円 | Ellipse
 # include <Siv3D/Ellipse.hpp>
 
+// スーパー楕円 | Super ellipse
+# include <Siv3D/SuperEllipse.hpp>
+
 // 三角形 | Triangle
 # include <Siv3D/Triangle.hpp>
 

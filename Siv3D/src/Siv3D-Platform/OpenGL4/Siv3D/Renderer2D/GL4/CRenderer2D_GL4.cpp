@@ -405,6 +405,24 @@ namespace s3d
 		}
 	}
 
+	void CRenderer2D_GL4::addSuperEllipse(const Float2& center, const float a, const float b, const float n, const Float4& innerColor, const Float4& outerColor)
+	{
+		if (const auto indexCount = Vertex2DBuilder::BuildSuperEllipse(m_bufferCreator, center, a, b, n, innerColor, outerColor, getMaxScaling()))
+		{
+			if (not m_currentCustomVS)
+			{
+				m_commandManager.pushStandardVS(m_standardVS->spriteID);
+			}
+
+			if (not m_currentCustomPS)
+			{
+				m_commandManager.pushStandardPS(m_standardPS->shapeID);
+			}
+
+			m_commandManager.pushDraw(indexCount);
+		}
+	}
+
 	void CRenderer2D_GL4::addQuad(const FloatQuad& quad, const Float4& color)
 	{
 		if (const auto indexCount = Vertex2DBuilder::BuildQuad(m_bufferCreator, quad, color))
