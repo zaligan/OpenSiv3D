@@ -990,6 +990,72 @@ namespace s3d
 			return indexSize;
 		}
 
+		Vertex2D::IndexType BuildSuperEllipse(
+			const BufferCreatorFunc& bufferCreator,
+			const Float2& center,
+			float a,
+			float b,
+			float n,
+			const Float4& innerColor,
+			const Float4& outerColor,
+			float scale)
+		{
+			// 安全チェック
+			if ((a <= 0.0f) || (b <= 0.0f) || (n <= 0.0f))
+			{
+				return 0;
+			}
+
+			// 品質（分割数）の決定
+			const float majorAxis = Max(Abs(a), Abs(b));
+			const Vertex2D::IndexType quality = static_cast<Vertex2D::IndexType>(Clamp(majorAxis * scale * 0.225f + 18.0f, 6.0f, 255.0f));
+			const Vertex2D::IndexType vertexSize = (quality + 1);
+			const Vertex2D::IndexType indexSize = (quality * 3);
+			auto [pVertex, pIndex, indexOffset] = bufferCreator(vertexSize, indexSize);
+
+			if (not pVertex)
+			{
+				return 0;
+			}
+
+			// 中心
+			const float centerX = center.x;
+			const float centerY = center.y;
+			pVertex[0].pos.set(centerX, centerY);
+			pVertex[0].color = innerColor;
+
+			// 周囲
+			const float pi2 = Math::TwoPiF;
+			const float invN = 2.0f / n;
+			for (Vertex2D::IndexType i = 0; i < quality; ++i)
+			{
+				float theta = pi2 * i / quality;
+				float cosT = std::cos(theta);
+				float sinT = std::sin(theta);
+
+				// スーパー楕円のパラメトリック式
+				float x = a * std::copysign(std::pow(std::abs(cosT), invN), cosT);
+				float y = b * std::copysign(std::pow(std::abs(sinT), invN), sinT);
+
+				pVertex[i + 1].pos.set(centerX + x, centerY + y);
+				pVertex[i + 1].color = outerColor;
+			}
+
+			// インデックス（三角形リスト）
+			for (Vertex2D::IndexType i = 0; i < quality - 1; ++i)
+			{
+				*pIndex++ = indexOffset;
+				*pIndex++ = indexOffset + i + 1;
+				*pIndex++ = indexOffset + i + 2;
+			}
+			// 最後の三角形
+			*pIndex++ = indexOffset;
+			*pIndex++ = indexOffset + quality;
+			*pIndex++ = indexOffset + 1;
+
+			return indexSize;
+		}
+
 		Vertex2D::IndexType BuildQuad(const BufferCreatorFunc& bufferCreator, const FloatQuad& quad, const Float4 color)
 		{
 			constexpr Vertex2D::IndexType vertexSize = 4, indexSize = 6;
